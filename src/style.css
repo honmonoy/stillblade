@@ -157,7 +157,7 @@ body.is-touch .touch-fs-btn {
 }
 
 body.is-touch.in-play .touch-fs-btn {
-  top: 6px;
+  top: 20%;
   right: max(10px, env(safe-area-inset-right));
   opacity: 0.72;
 }
@@ -172,25 +172,25 @@ body.is-touch.in-play .touch-controls {
   touch-action: none;
 }
 
-/* 顶部正中迷你功能胶囊（精确落于 HUD 左右信息框之间的空白处） */
+/* 顶部正中迷你功能胶囊：紧贴时间流速框正下方（10.8%），彻底避免遮挡时间流速与左右 HUD */
 .touch-top-bar {
   position: absolute;
-  top: 6px;
+  top: 10.8%;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
-  gap: 6px;
+  gap: 5px;
   pointer-events: auto;
 }
 
 .touch-mini {
-  height: 24px;
-  padding: 0 10px;
-  border: 1px solid rgba(174, 198, 235, 0.35);
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid rgba(174, 198, 235, 0.38);
   border-radius: 999px;
-  background: rgba(12, 14, 28, 0.58);
+  background: rgba(12, 14, 28, 0.62);
   color: #e4f0ff;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   font-family: inherit;
   backdrop-filter: blur(4px);
