@@ -25,12 +25,23 @@ export interface HudSnapshot {
   finalBoss: ThornOverlord | null;
   /** 是否为手机触屏模式（自动隐藏 PC 快捷键标识） */
   isTouchMode: boolean;
+  /** 当前鼠标坐标（用于暂停按钮悬停高亮） */
+  mouseX: number;
+  mouseY: number;
 }
+
+const PAUSE_BTN_RECT = { x: 222, y: 5, w: 23, h: 15 };
 
 /**
  * 极简高对比战术 HUD（类 SUPERHOT 风格，高清 DPR 渲染零模糊）
  */
 export class HUD {
+  /** 命中检测顶部可点击暂停按钮（桌面端） */
+  public hitTestPause(mx: number, my: number): boolean {
+    const r = PAUSE_BTN_RECT;
+    return mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h;
+  }
+
   public render(ui: UiCanvas, player: Player, snap: HudSnapshot): void {
     const isSlow = snap.timeScale < TIME_CFG.VISUAL_SLOW_THRESHOLD;
     const blend = snap.slowVisualBlend;
@@ -47,12 +58,12 @@ export class HUD {
       );
     }
 
-    // ========== 左上角：武器栏 + Shift 冲刺冷却 ==========
-    ui.fillRect(5, 5, 166, 34, 'rgba(10, 9, 18, 0.78)');
+    // ========== 左上角：武器栏 + 冲刺冷却 (x: 5..159, h: 34) ==========
+    ui.fillRect(5, 5, 154, 34, 'rgba(10, 9, 18, 0.78)');
     ui.strokeRect(
       5,
       5,
-      166,
+      154,
       34,
       blend > 0.45 ? 'rgba(76, 201, 240, 0.65)' : 'rgba(184, 168, 212, 0.55)',
       1
@@ -70,7 +81,7 @@ export class HUD {
     ui.fillRect(
       8,
       8,
-      54,
+      50,
       12,
       s1Active
         ? player.hasSword
@@ -81,13 +92,13 @@ export class HUD {
     ui.strokeRect(
       8,
       8,
-      54,
+      50,
       12,
       s1Active ? (player.hasSword ? '#72efdd' : '#ffe66d') : '#4a4166',
       s1Active ? 1.1 : 0.7
     );
-    ui.text(s1Label, 35, 16.2, {
-      size: 5.4,
+    ui.text(s1Label, 33, 16.2, {
+      size: 5.2,
       color: s1Active ? '#ffffff' : '#8d84a6',
       align: 'center',
       bold: s1Active,
@@ -96,16 +107,16 @@ export class HUD {
     // 武器槽 2：抢来的短弓
     const s2Active = player.activeSlot === 'bow';
     ui.fillRect(
-      65,
+      61,
       8,
-      50,
+      46,
       12,
       s2Active ? 'rgba(128, 237, 255, 0.25)' : 'rgba(24, 20, 36, 0.75)'
     );
     ui.strokeRect(
-      65,
+      61,
       8,
-      50,
+      46,
       12,
       s2Active ? '#80edff' : player.hasBow ? '#5a6d85' : '#332c45',
       s2Active ? 1.1 : 0.7
@@ -118,10 +129,10 @@ export class HUD {
         : snap.isTouchMode
           ? '弓:空'
           : '[2]空',
-      90,
+      84,
       16.2,
       {
-      size: 5.4,
+      size: 5.2,
       color: s2Active ? '#e0fbfc' : player.hasBow ? '#b9d6e5' : '#58506e',
       align: 'center',
       bold: s2Active,
@@ -130,16 +141,16 @@ export class HUD {
     // 武器槽 3：抢来的法杖
     const s3Active = player.activeSlot === 'staff';
     ui.fillRect(
-      118,
+      110,
       8,
-      50,
+      46,
       12,
       s3Active ? 'rgba(255, 186, 8, 0.25)' : 'rgba(24, 20, 36, 0.75)'
     );
     ui.strokeRect(
-      118,
+      110,
       8,
-      50,
+      46,
       12,
       s3Active ? '#ffd166' : player.hasStaff ? '#856c45' : '#332c45',
       s3Active ? 1.1 : 0.7
@@ -152,10 +163,10 @@ export class HUD {
         : snap.isTouchMode
           ? '杖:空'
           : '[3]空',
-      143,
+      133,
       16.2,
       {
-      size: 5.4,
+      size: 5.2,
       color: s3Active ? '#fff3b0' : player.hasStaff ? '#e8cfa0' : '#58506e',
       align: 'center',
       bold: s3Active,
@@ -164,14 +175,14 @@ export class HUD {
     // Shift 冲刺冷却条（擦弹刷新时亮蓝闪烁）
     const dashReady = player.dashCooldownRatio >= 1;
     const grazeBoost = player.grazeFlashTimer > 0;
-    ui.text(snap.isTouchMode ? '冲刺能量' : '冲刺[SHIFT]', 9, 32.8, {
-      size: 5.4,
+    ui.text(snap.isTouchMode ? '冲刺能量' : '冲刺[SHIFT]', 8, 32.8, {
+      size: 5.2,
       color: grazeBoost ? '#ffffff' : dashReady ? '#72efdd' : '#8a9bb0',
       bold: true,
     });
-    const bx = 54;
+    const bx = 52;
     const by = 27.5;
-    const bw = 113;
+    const bw = 103;
     ui.fillRect(bx, by, bw, 6, '#181426');
     ui.fillRect(
       bx,
@@ -182,44 +193,67 @@ export class HUD {
     );
     ui.strokeRect(bx, by, bw, 6, grazeBoost ? '#72efdd' : '#4b4568', 0.8);
 
-    // ========== 顶部中央：时间流速状态指示 ==========
-    const timeW = 68;
-    const timeX = (GAME_WIDTH - timeW) / 2;
-    ui.fillRect(timeX, 5, timeW, 15, 'rgba(10, 9, 18, 0.8)');
+    // ========== 顶部中央：时间流速状态指示 + 可点击暂停按钮（桌面端） ==========
+    const timeX = snap.isTouchMode ? (GAME_WIDTH - 64) / 2 : 163;
+    const timeW = snap.isTouchMode ? 64 : 56;
+    ui.fillRect(timeX, 5, timeW, 15, 'rgba(10, 9, 18, 0.82)');
     ui.strokeRect(timeX, 5, timeW, 15, isSlow ? '#4cc9f0' : '#ff9f1c', 1);
-    ui.text(isSlow ? '静止 0.04×' : '流动 1.00×', GAME_WIDTH / 2, 15, {
-      size: 6,
+    ui.text(isSlow ? '静止 0.04×' : '流动 1.00×', timeX + timeW / 2, 14.8, {
+      size: 5.6,
       color: isSlow ? '#90e0ef' : '#ffd166',
       align: 'center',
       bold: true,
     });
 
-    // ========== 右上角：关卡、剩余敌人、弹反/擦弹战绩 ==========
-    const rx = GAME_WIDTH - 134;
-    ui.fillRect(rx, 5, 129, 28, 'rgba(10, 9, 18, 0.78)');
-    ui.strokeRect(rx, 5, 129, 28, 'rgba(255, 68, 92, 0.55)', 1);
+    if (!snap.isTouchMode) {
+      const pr = PAUSE_BTN_RECT;
+      const hovered = this.hitTestPause(snap.mouseX, snap.mouseY);
+      ui.fillRect(
+        pr.x,
+        pr.y,
+        pr.w,
+        pr.h,
+        hovered ? 'rgba(76, 201, 240, 0.28)' : 'rgba(14, 13, 26, 0.84)'
+      );
+      ui.strokeRect(pr.x, pr.y, pr.w, pr.h, hovered ? '#72efdd' : 'rgba(184, 168, 212, 0.65)', 1);
+      // 绘制清晰的双竖线暂停图标
+      const barCol = hovered ? '#ffffff' : '#e6ecff';
+      ui.fillRect(pr.x + 8, pr.y + 4, 2.4, 7, barCol);
+      ui.fillRect(pr.x + 12.6, pr.y + 4, 2.4, 7, barCol);
+    }
 
-    ui.text(snap.stageSubtitle, rx + 6, 15, {
-      size: 5.7,
+    // ========== 右上角：关卡、剩余目标、实时死亡次数、弹反/擦弹战绩 (x: 249..379, h: 34) ==========
+    const rx = GAME_WIDTH - 135;
+    ui.fillRect(rx, 5, 130, 34, 'rgba(10, 9, 18, 0.78)');
+    ui.strokeRect(rx, 5, 130, 34, 'rgba(255, 68, 92, 0.55)', 1);
+
+    ui.text(snap.stageSubtitle, rx + 5, 14.2, {
+      size: 5.4,
       color: '#f2e9fc',
       bold: true,
     });
-    ui.text(snap.muted ? '静音' : '音效', GAME_WIDTH - 9, 15, {
-      size: 5.4,
+    ui.text(snap.muted ? '静音' : '音效', GAME_WIDTH - 9, 14.2, {
+      size: 5.1,
       color: snap.muted ? '#ff6b6b' : '#8ce99a',
       align: 'right',
       bold: true,
     });
 
-    ui.text(`剩余目标 ${snap.enemiesLeft}`, rx + 6, 27.5, {
-      size: 5.8,
+    ui.text(`剩余目标 ${snap.enemiesLeft}`, rx + 5, 24.4, {
+      size: 5.4,
       color: snap.enemiesLeft > 0 ? '#ff4d6d' : '#72efdd',
       bold: true,
     });
-    ui.text(`弹反 ${snap.deflects} · 擦弹 ${snap.grazes}`, GAME_WIDTH - 9, 27.5, {
+    ui.text(`死亡 ${snap.deaths}`, GAME_WIDTH - 9, 24.4, {
       size: 5.4,
-      color: '#a8dadc',
+      color: snap.deaths > 0 ? '#ff8fa3' : '#cfd8e8',
       align: 'right',
+      bold: true,
+    });
+
+    ui.text(`弹反 ${snap.deflects}  ·  擦弹 ${snap.grazes}`, rx + 5, 34.4, {
+      size: 5.1,
+      color: '#a8dadc',
       bold: true,
     });
 

@@ -556,7 +556,12 @@ export class Game {
     }
 
     // ==================== PLAYING 状态 ====================
-    if (this.input.justPressed('pause')) {
+    if (
+      this.input.justPressed('pause') ||
+      (!this.input.isTouchMode &&
+        this.hud.hitTestPause(this.input.mouseX, this.input.mouseY) &&
+        this.input.consumeClick())
+    ) {
       this.audio.playSfx('sfx_tap', 0.4);
       this.state = 'PAUSED';
       this.input.endFrame();
@@ -1459,6 +1464,8 @@ export class Game {
       swordIndicatorDir: this.getSwordIndicatorDir(camX),
       finalBoss: this.finalBoss,
       isTouchMode: this.input.isTouchMode,
+      mouseX: mx,
+      mouseY: my,
     });
 
     if (this.state !== 'PLAYING') {
