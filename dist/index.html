@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="screen-orientation" content="landscape" />
+    <meta name="x5-orientation" content="landscape" />
+    <title>凝时之刃 STILLBLADE — 时间随动像素动作游戏</title>
+    <script type="module" crossorigin src="./assets/index-BPX_F4en.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DTwROicW.css">
+  </head>
+  <body>
+    <div id="app">
+      <div class="stage-frame" id="stage-frame">
+        <canvas id="game-canvas" width="384" height="216"></canvas>
+        <canvas id="ui-canvas"></canvas>
+      </div>
+
+      <!-- 桌面端键位提示条（手机触屏端自动隐藏） -->
+      <div class="controls-bar" id="controls-bar">
+        <span><kbd>A</kbd><kbd>D</kbd> 移动</span>
+        <span><kbd>Space</kbd>/<kbd>W</kbd> 二段跳</span>
+        <span><kbd>S</kbd> 原地/空中放流时间</span>
+        <span><kbd>Shift</kbd> 无敌冲刺(擦弹刷新)</span>
+        <span><kbd>左键</kbd> 挥剑弹反/飞踢</span>
+        <span><kbd>右键</kbd>/<kbd>Q</kbd> 扔剑/扔武器</span>
+        <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 切武器</span>
+        <span><kbd>R</kbd> 秒重开</span>
+      </div>
+
+      <!-- 手机端右上角极简全屏按钮（任意界面可用，一键横屏全屏） -->
+      <button type="button" class="touch-fs-btn" id="btn-fullscreen" title="全屏横屏">⛶ 全屏</button>
+
+      <!-- 手机/平板横屏手游触控层：左手虚拟摇杆 + 右手王者/原神扇形技能轮盘 -->
+      <div class="touch-controls" id="touch-controls" aria-label="手游虚拟触控">
+        <!-- 顶部正中极简状态胶囊（完美避开 HUD 左右文字区） -->
+        <div class="touch-top-bar">
+          <button type="button" class="touch-mini" data-action="restart">↻ 重开</button>
+          <button type="button" class="touch-mini" data-action="pause">⏸ 选关</button>
+          <button type="button" class="touch-mini" data-action="mute">♪ 音效</button>
+        </div>
+
+        <!-- 左手浮动摇杆感应热区：左右滑=跑动，下滑=S放流时间，松手=凝时 -->
+        <div class="joy-zone" id="joy-zone">
+          <div class="joy-base" id="joy-base">
+            <span class="joy-arrow joy-l">◀</span>
+            <span class="joy-arrow joy-r">▶</span>
+            <span class="joy-flow-hint" id="joy-flow-hint">放流</span>
+            <div class="joy-knob" id="joy-knob"></div>
+          </div>
+        </div>
+
+        <!-- 右手王者/原神风格弧形轮盘：右下大普攻 + 扇形冲刺/扔剑/跳跃 + 侧边切武器 -->
+        <div class="action-wheel" id="action-wheel">
+          <button
+            type="button"
+            class="wheel-btn wheel-cycle"
+            id="btn-touch-cycle"
+            data-action="weaponCycle"
+          >
+            <span class="wheel-label">切武器</span>
+          </button>
+
+          <button
+            type="button"
+            class="wheel-btn wheel-dash"
+            id="btn-touch-dash"
+            data-action="dash"
+          >
+            <span class="wheel-icon">⚡</span>
+            <span class="wheel-label">冲刺</span>
+          </button>
+
+          <button
+            type="button"
+            class="wheel-btn wheel-throw"
+            id="btn-touch-throw"
+            data-wheel-action="throwWeapon"
+          >
+            <span class="wheel-icon">✦</span>
+            <span class="wheel-label" id="label-touch-throw">扔剑</span>
+            <span class="wheel-sub">滑瞄</span>
+          </button>
+
+          <button
+            type="button"
+            class="wheel-btn wheel-jump"
+            id="btn-touch-jump"
+            data-action="jump"
+          >
+            <span class="wheel-icon">▲</span>
+            <span class="wheel-label">跳</span>
+          </button>
+
+          <button
+            type="button"
+            class="wheel-btn wheel-atk"
+            id="btn-touch-atk"
+            data-wheel-action="attack"
+          >
+            <span class="wheel-icon" id="icon-touch-atk">⚔</span>
+            <span class="wheel-label" id="label-touch-atk">斩</span>
+            <span class="wheel-sub" id="sub-touch-atk">滑瞄弹反</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
